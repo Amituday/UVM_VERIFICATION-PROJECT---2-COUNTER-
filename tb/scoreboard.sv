@@ -8,10 +8,51 @@ class scoreboard extends uvm_scoreboard;
     
     logic [3:0]count; 
 
+    // cover group 
+
+    covergroup counter;
+    
+    option.per_instance = 1;
+    
+    cp_rst : coverpoint in.rst{
+        bins r_0 ={0};
+        bins r_1 ={1};
+    }
+
+    cp_load:coverpoint in.load{
+
+    bins load_0 = {0};
+    bins load_1 = {1};
+    }
+
+    cp_up_down : coverpoint in.up_down{
+
+    bins up_down_0 = {0};
+    bins up_down_1 = {1};
+
+    }
+
+    cp_count : coverpoint out.count { 
+
+    bins low []= {[0:5]};
+    bins high[]={[6:11]};
+    illegal_bins values[]={[12:15]};
+
+    }
+
+    cp_cross : cross cp_load , cp_rst ,cp_up_down ;
+    
+
+
+    endgroup
+
+
+
    function new(string name="scoreboard",uvm_component parent);
    super.new(name,parent);
    fifoin=new("fifoin",this);
    fifoout=new("fifoout",this);
+   counter=new();
    
    endfunction 
 
@@ -44,6 +85,9 @@ class scoreboard extends uvm_scoreboard;
         `uvm_error("SCOREBOARD",
           $sformatf("MISMATCH | expected = %0d, actual = %0d", count, out.count))
       end
+
+      counter.sample();
+
 
     end
     endtask
